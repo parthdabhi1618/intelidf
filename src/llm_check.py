@@ -18,3 +18,4 @@ result = ollama.embed(
 vector = result["embeddings"][0]
 print(len(vector))
 print(vector[:5])
+print(len(result["embeddings"]))
