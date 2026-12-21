@@ -9,14 +9,14 @@ from similarity import cosine_similarity
 def embed_query(ques):
     qVector = embed(
         model="nomic-embed-text",
-        input=f"search_query:{ques}"
+        input=f"search_query: {ques}"
     )
     return qVector["embeddings"][0]
 
 def embed_chunk(chunk):
     cVector = embed(
         model="nomic-embed-text",
-        input=f"search_document:{chunk}"
+        input=f"search_document: {chunk}"
     )
     return cVector["embeddings"][0]
 
