@@ -2,20 +2,22 @@ import sys
 
 from ollama import embed
 
-from pdf_loader import build_chunks
-from similarity import cosine_similarity
+from .pdf_loader import build_chunks
+from .similarity import cosine_similarity
+
+EMBED_MODEL = "nomic-embed-text"
 
 
 def embed_query(ques):
     qVector = embed(
-        model="nomic-embed-text",
+        model=EMBED_MODEL,
         input=f"search_query: {ques}"
     )
     return qVector["embeddings"][0]
 
 def embed_chunk(chunk):
     cVector = embed(
-        model="nomic-embed-text",
+        model=EMBED_MODEL,
         input=f"search_document: {chunk}"
     )
     return cVector["embeddings"][0]
@@ -50,6 +52,17 @@ def search(question,chunks,k=3):
     qVector = embed_query(question)
     cVectors = embed_chunks(chunks)
     result = top_k_similar_info(qVector, cVectors,k)
+    yield "Building chunk sample: "
+    for chunk in result:
+        yield chunk
+
+def search_retrive(question,chunks):
+    qVector = embed_query(question)
+    cVectors = embed_chunks(chunks)
+    for chunk in cVectors:
+        chunk["score"]=cosine_similarity(qVector,chunk["embeddings"])
+    chunks_vector = sorted(cVectors, key = lambda chunk:chunk["score"],reverse=True)
+    result = chunks_vector
     return result
 
 def main():
